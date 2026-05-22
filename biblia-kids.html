@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BíbliaKids</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #4FC3F7;
+    --gold: #FFD54F;
+    --green: #66BB6A;
+    --purple: #9575CD;
+    --orange: #FF8A65;
+    --pink: #F06292;
+    --bg: #F0F8FF;
+    --card: #ffffff;
+    --text: #2D3748;
+    --muted: #718096;
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; flex-direction: column; animation: fadeIn 0.3s ease; }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== SPLASH ===== */
+  #splash {
+    background: linear-gradient(160deg, #1565C0 0%, #42A5F5 60%, #80D8FF 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    padding: 40px 20px;
+  }
+  .splash-logo { font-size: 80px; animation: bounce 1s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .splash-title { font-family: 'Fredoka One', cursive; font-size: 42px; color: white; text-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+  .splash-sub { font-size: 16px; color: rgba(255,255,255,0.85); font-weight: 600; }
+  .stars { font-size: 28px; letter-spacing: 4px; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    border: none; border-radius: 50px; font-family: 'Nunito', sans-serif;
+    font-weight: 800; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--gold); color: #5D4037; font-size: 17px; padding: 16px 32px; width: 100%; box-shadow: 0 4px 0 #F9A825; }
+  .btn-primary:active { box-shadow: none; transform: translateY(4px); }
+  .btn-secondary { background: white; color: var(--sky); border: 2.5px solid var(--sky); font-size: 15px; padding: 13px 24px; width: 100%; }
+  .btn-green { background: var(--green); color: white; font-size: 15px; padding: 13px 24px; box-shadow: 0 4px 0 #388E3C; }
+  .btn-green:active { box-shadow: none; transform: translateY(4px); }
+  .btn-sm { font-size: 13px; padding: 8px 16px; }
+
+  /* ===== AUTH SCREEN ===== */
+  #auth {
+    background: linear-gradient(160deg, #1565C0 0%, #42A5F5 60%, #80D8FF 100%);
+    padding: 0;
+  }
+  .auth-header {
+    padding: 50px 24px 30px;
+    text-align: center;
+    color: white;
+  }
+  .auth-header .logo { font-size: 50px; }
+  .auth-header h1 { font-family: 'Fredoka One', cursive; font-size: 30px; }
+  .auth-body {
+    background: white;
+    border-radius: 30px 30px 0 0;
+    padding: 30px 24px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .auth-tabs { display: flex; background: #F0F4F8; border-radius: 50px; padding: 4px; margin-bottom: 4px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border-radius: 50px; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: all 0.2s; background: transparent; color: var(--muted);
+  }
+  .auth-tab.active { background: white; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select {
+    border: 2px solid #E2E8F0; border-radius: 14px;
+    padding: 13px 16px; font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 600; color: var(--text);
+    outline: none; transition: border 0.2s; background: #FAFAFA;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--sky); background: white; }
+
+  .role-selector { display: flex; gap: 10px; }
+  .role-btn {
+    flex: 1; padding: 14px 8px; border-radius: 16px; border: 2.5px solid #E2E8F0;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.2s; text-align: center; background: white; color: var(--muted);
+  }
+  .role-btn .role-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+  .role-btn.active { border-color: var(--sky); background: #E1F5FE; color: var(--sky); }
+
+  /* ===== HOME ===== */
+  #home { background: var(--bg); }
+  .home-header {
+    background: linear-gradient(135deg, #1565C0, #42A5F5);
+    padding: 50px 20px 70px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-header::after {
+    content: ''; position: absolute; bottom: -30px; left: 0; right: 0;
+    height: 60px; background: var(--bg); border-radius: 50% 50% 0 0;
+  }
+  .home-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .greeting { color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 600; }
+  .user-name { color: white; font-size: 22px; font-weight: 800; }
+  .avatar-btn { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.25); border: none; font-size: 22px; cursor: pointer; }
+
+  .streak-bar {
+    background: rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; color: white;
+  }
+  .streak-icon { font-size: 28px; }
+  .streak-text { font-size: 13px; font-weight: 600; opacity: 0.85; }
+  .streak-count { font-family: 'Fredoka One', cursive; font-size: 28px; margin-left: auto; }
+
+  .home-content { padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ===== CARDS ===== */
+  .card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+  /* Versículo do dia */
+  .verse-card { background: linear-gradient(135deg, #7E57C2, #9575CD); color: white; position: relative; overflow: hidden; }
+  .verse-card::before { content: '"'; position: absolute; top: -10px; right: 10px; font-size: 120px; opacity: 0.1; font-family: serif; }
+  .verse-card .card-title { color: rgba(255,255,255,0.7); }
+  .verse-text { font-size: 15px; font-weight: 600; line-height: 1.6; font-style: italic; }
+  .verse-ref { font-size: 12px; opacity: 0.7; margin-top: 8px; font-weight: 700; }
+
+  /* Progresso */
+  .progress-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stat-box { text-align: center; background: #F7FAFC; border-radius: 14px; padding: 14px 8px; }
+  .stat-num { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--sky); }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+  .progress-bar-wrap { background: #EDF2F7; border-radius: 50px; height: 12px; margin-top: 14px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--sky), var(--green)); transition: width 0.5s ease; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+
+  /* Conquistas */
+  .badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .badge-item { text-align: center; }
+  .badge-icon { font-size: 32px; display: block; }
+  .badge-name { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .badge-item.locked .badge-icon { filter: grayscale(1); opacity: 0.35; }
+
+  /* Ação rápida */
+  .quick-btn {
+    background: linear-gradient(135deg, var(--green), #43A047);
+    border-radius: var(--radius); padding: 20px;
+    display: flex; align-items: center; gap: 16px;
+    border: none; width: 100%; cursor: pointer; color: white;
+    box-shadow: 0 4px 0 #2E7D32; transition: all 0.15s;
+  }
+  .quick-btn:active { box-shadow: none; transform: translateY(4px); }
+  .quick-btn-icon { font-size: 36px; }
+  .quick-btn-text { text-align: left; }
+  .quick-btn-title { font-family: 'Fredoka One', cursive; font-size: 20px; }
+  .quick-btn-sub { font-size: 13px; opacity: 0.85; font-weight: 600; }
+
+  /* ===== REGISTER LEITURA ===== */
+  #register { background: var(--bg); }
+  .page-header {
+    background: linear-gradient(135deg, #1565C0, #42A5F5);
+    padding: 50px 20px 30px;
+    color: white;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .back-btn { background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 18px; cursor: pointer; color: white; flex-shrink: 0; }
+  .page-header h2 { font-family: 'Fredoka One', cursive; font-size: 26px; }
+
+  .register-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 100px; }
+
+  .book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 4px; }
+  .book-item {
+    background: white; border: 2.5px solid #E2E8F0; border-radius: 14px;
+    padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .book-item.selected { border-color: var(--sky); background: #E1F5FE; }
+  .book-item.read { border-color: var(--green); background: #E8F5E9; }
+  .book-item-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .book-item-chapters { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .chapter-selector { display: flex; align-items: center; gap: 16px; }
+  .chapter-num { font-family: 'Fredoka One', cursive; font-size: 48px; color: var(--sky); flex: 1; text-align: center; }
+  .chapter-arrows { display: flex; flex-direction: column; gap: 6px; }
+  .arrow-btn { background: var(--sky); color: white; border: none; border-radius: 10px; width: 40px; height: 40px; font-size: 20px; cursor: pointer; }
+
+  /* ===== PAINEL LÍDER ===== */
+  #leader { background: var(--bg); }
+  .leader-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
+  .leader-stat { background: white; border-radius: 18px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); text-align: center; }
+  .leader-stat-num { font-family: 'Fredoka One', cursive; font-size: 36px; }
+  .leader-stat-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .ls-blue .leader-stat-num { color: var(--sky); }
+  .ls-green .leader-stat-num { color: var(--green); }
+  .ls-gold .leader-stat-num { color: #F9A825; }
+  .ls-purple .leader-stat-num { color: var(--purple); }
+
+  .children-list { padding: 0 20px 100px; display: flex; flex-direction: column; gap: 12px; }
+  .child-card {
+    background: white; border-radius: 18px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .child-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .child-info { flex: 1; min-width: 0; }
+  .child-name { font-size: 15px; font-weight: 800; color: var(--text); }
+  .child-meta { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .child-progress { width: 60px; text-align: right; }
+  .child-pct { font-family: 'Fredoka One', cursive; font-size: 20px; }
+  .mini-bar { background: #EDF2F7; border-radius: 50px; height: 6px; margin-top: 4px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--sky), var(--green)); }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--green); }
+  .dot-orange { background: var(--orange); }
+  .dot-red { background: #EF5350; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: white; border-top: 1px solid #E2E8F0;
+    display: flex; padding: 8px 0 20px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    border: none; background: none; cursor: pointer; padding: 4px;
+    color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--sky); }
+  .nav-icon { font-size: 22px; display: block; }
+  .nav-item.active .nav-icon { animation: popIn 0.2s ease; }
+  @keyframes popIn { 0% { transform: scale(0.7); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: #2D3748; color: white; border-radius: 50px;
+    padding: 12px 24px; font-size: 14px; font-weight: 700;
+    transition: transform 0.3s; z-index: 999; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== CELEBRATION ===== */
+  .celebration {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: none; align-items: center; justify-content: center;
+    z-index: 998; padding: 20px;
+  }
+  .celebration.show { display: flex; }
+  .celebration-box {
+    background: white; border-radius: 30px; padding: 40px 30px;
+    text-align: center; max-width: 320px; width: 100%;
+    animation: popIn 0.4s ease;
+  }
+  .celebration-icon { font-size: 72px; display: block; margin-bottom: 12px; }
+  .celebration-title { font-family: 'Fredoka One', cursive; font-size: 28px; color: var(--text); }
+  .celebration-sub { font-size: 15px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .confetti { font-size: 24px; letter-spacing: 4px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Leitura registrada!</div>
+
+<!-- CELEBRATION -->
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <div class="confetti">🎉🎊🎉</div>
+    <span class="celebration-icon">🏆</span>
+    <div class="celebration-title">Nova Conquista!</div>
+    <div class="celebration-sub" id="celebration-text">Você completou 7 dias seguidos de leitura!</div>
+    <br>
+    <button class="btn btn-primary" onclick="closeCelebration()">Incrível! 🌟</button>
+  </div>
+</div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="splash">
+  <div class="splash-logo">📖</div>
+  <div class="stars">⭐ ⭐ ⭐</div>
+  <div class="splash-title">BíbliaKids</div>
+  <div class="splash-sub">Leitura Bíblica para Crianças</div>
+  <br><br>
+  <div style="width:100%;max-width:300px;display:flex;flex-direction:column;gap:12px;">
+    <button class="btn btn-primary" onclick="showAuth('login')">🙏 Entrar</button>
+    <button class="btn btn-secondary" onclick="showAuth('register')" style="background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.5);color:white;">✨ Criar Conta</button>
+  </div>
+  <br>
+  <div style="color:rgba(255,255,255,0.5);font-size:12px;font-weight:600;">Versão Protótipo</div>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div class="screen" id="auth" style="flex-direction:column;">
+  <div class="auth-header">
+    <div class="logo">📖</div>
+    <h1>BíbliaKids</h1>
+  </div>
+  <div class="auth-body">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Criar Conta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" placeholder="••••••••">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+          <button class="btn btn-primary" onclick="loginAs('child')">📖 Entrar como Criança</button>
+          <button class="btn btn-secondary" onclick="loginAs('leader')">👨‍💼 Entrar como Líder</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">Você é:</div>
+          <div class="role-selector">
+            <div class="role-btn active" id="role-child" onclick="selectRole('child')">
+              <span class="role-icon">👦</span>
+              Criança
+            </div>
+            <div class="role-btn" id="role-leader" onclick="selectRole('leader')">
+              <span class="role-icon">👨‍💼</span>
+              Líder
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nome Completo</label>
+          <input type="text" placeholder="Seu nome">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" placeholder="••••••••">
+        </div>
+        <div class="form-group" id="church-group">
+          <label>Igreja / Turma</label>
+          <input type="text" placeholder="Nome da sua igreja">
+        </div>
+        <button class="btn btn-primary" onclick="loginAs('child')">🚀 Criar Conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME (CRIANÇA) ===== -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-header-top">
+      <div>
+        <div class="greeting">Olá, bem-vindo! 👋</div>
+        <div class="user-name">João Pedro</div>
+      </div>
+      <button class="avatar-btn">😊</button>
+    </div>
+    <div class="streak-bar">
+      <span class="streak-icon">🔥</span>
+      <div>
+        <div style="font-size:15px;font-weight:800;">Sequência Atual</div>
+        <div class="streak-text">Dias seguidos lendo</div>
+      </div>
+      <div class="streak-count">7</div>
+    </div>
+  </div>
+
+  <div class="home-content">
+    <!-- Versículo -->
+    <div class="card verse-card">
+      <div class="card-title">✨ Versículo do Dia</div>
+      <div class="verse-text">Lâmpada para os meus pés é a tua palavra, e luz para o meu caminho.</div>
+      <div class="verse-ref">Salmos 119:105</div>
+    </div>
+
+    <!-- Progresso -->
+    <div class="card">
+      <div class="card-title">📊 Meu Progresso</div>
+      <div class="progress-stats">
+        <div class="stat-box">
+          <div class="stat-num">47</div>
+          <div class="stat-label">Capítulos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--green);">5</div>
+          <div class="stat-label">Livros</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--gold);">3</div>
+          <div class="stat-label">Conquistas</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap" style="margin-top:16px;">
+        <div class="progress-bar-fill" style="width: 18%;"></div>
+      </div>
+      <div class="progress-label">
+        <span>Bíblia completa</span>
+        <span>18%</span>
+      </div>
+    </div>
+
+    <!-- Registrar leitura -->
+    <button class="quick-btn" onclick="showScreen('register')">
+      <span class="quick-btn-icon">✍️</span>
+      <div class="quick-btn-text">
+        <div class="quick-btn-title">Registrar Leitura</div>
+        <div class="quick-btn-sub">Marque o que você leu hoje!</div>
+      </div>
+      <span style="font-size:24px;">›</span>
+    </button>
+
+    <!-- Conquistas -->
+    <div class="card">
+      <div class="card-title">🏆 Minhas Conquistas</div>
+      <div class="badges-grid">
+        <div class="badge-item">
+          <span class="badge-icon">⭐</span>
+          <div class="badge-name">1ª Leitura</div>
+        </div>
+        <div class="badge-item">
+          <span class="badge-icon">🔥</span>
+          <div class="badge-name">7 Dias</div>
+        </div>
+        <div class="badge-item">
+          <span class="badge-icon">📚</span>
+          <div class="badge-name">5 Livros</div>
+        </div>
+        <div class="badge-item locked">
+          <span class="badge-icon">👑</span>
+          <div class="badge-name">30 Dias</div>
+        </div>
+        <div class="badge-item locked">
+          <span class="badge-icon">🌟</span>
+          <div class="badge-name">NT Completo</div>
+        </div>
+        <div class="badge-item locked">
+          <span class="badge-icon">🕊️</span>
+          <div class="badge-name">Salmos</div>
+        </div>
+        <div class="badge-item locked">
+          <span class="badge-icon">💎</span>
+          <div class="badge-name">50 Cap.</div>
+        </div>
+        <div class="badge-item locked">
+          <span class="badge-icon">🏆</span>
+          <div class="badge-name">Bíblia 100%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="navTo('home', this)">
+      <span class="nav-icon">🏠</span>Início
+    </button>
+    <button class="nav-item" onclick="navTo('register', this)">
+      <span class="nav-icon">✍️</span>Registrar
+    </button>
+    <button class="nav-item" onclick="showToast('📖 Bíblia em breve!')">
+      <span class="nav-icon">📖</span>Bíblia
+    </button>
+    <button class="nav-item" onclick="showToast('👤 Perfil em breve!')">
+      <span class="nav-icon">👤</span>Perfil
+    </button>
+  </nav>
+</div>
+
+<!-- ===== REGISTRAR LEITURA ===== -->
+<div class="screen" id="register">
+  <div class="page-header">
+    <button class="back-btn" onclick="showScreen('home')">‹</button>
+    <div>
+      <h2>Registrar Leitura</h2>
+      <div style="font-size:13px;opacity:0.8;">O que você leu hoje?</div>
+    </div>
+  </div>
+
+  <div class="register-body">
+    <div class="card">
+      <div class="card-title">📚 Escolha o Livro</div>
+      <div class="book-grid" id="book-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📄 Capítulo</div>
+      <div class="chapter-selector">
+        <div class="chapter-arrows">
+          <button class="arrow-btn" onclick="changeChapter(-1)">▲</button>
+          <button class="arrow-btn" onclick="changeChapter(1)">▼</button>
+        </div>
+        <div class="chapter-num" id="chapter-display">1</div>
+        <div style="text-align:center;color:var(--muted);font-size:13px;font-weight:700;">de<br><span id="max-chapters" style="font-size:20px;color:var(--text);">50</span><br>capítulos</div>
+      </div>
+    </div>
+
+    <button class="btn btn-green" style="font-size:17px;padding:18px;" onclick="registerReading()">
+      ✅ Confirmar Leitura
+    </button>
+  </div>
+</div>
+
+<!-- ===== PAINEL LÍDER ===== -->
+<div class="screen" id="leader">
+  <div class="page-header" style="padding-bottom:20px;">
+    <div style="flex:1;">
+      <div style="font-size:13px;opacity:0.8;">Painel do Líder</div>
+      <h2>Minha Turma</h2>
+    </div>
+    <button onclick="showScreen('splash')" style="background:rgba(255,255,255,0.2);border:none;border-radius:12px;padding:8px 14px;color:white;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">Sair</button>
+  </div>
+
+  <div class="leader-stats">
+    <div class="leader-stat ls-blue">
+      <div class="leader-stat-num">12</div>
+      <div class="leader-stat-label">Crianças</div>
+    </div>
+    <div class="leader-stat ls-green">
+      <div class="leader-stat-num">8</div>
+      <div class="leader-stat-label">Ativas Hoje</div>
+    </div>
+    <div class="leader-stat ls-gold">
+      <div class="leader-stat-num">284</div>
+      <div class="leader-stat-label">Cap. essa semana</div>
+    </div>
+    <div class="leader-stat ls-purple">
+      <div class="leader-stat-num">23</div>
+      <div class="leader-stat-label">Conquistas</div>
+    </div>
+  </div>
+
+  <div style="padding:0 20px 12px;">
+    <div class="card-title">👦 Crianças da Turma</div>
+  </div>
+
+  <div class="children-list">
+    <div class="child-card">
+      <div class="child-avatar" style="background:#E3F2FD;">😊</div>
+      <div class="child-info">
+        <div class="child-name">João Pedro</div>
+        <div class="child-meta">🔥 7 dias • 47 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:18%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:var(--sky);">18%</div>
+        <div class="status-dot dot-green" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-avatar" style="background:#FCE4EC;">🌸</div>
+      <div class="child-info">
+        <div class="child-name">Ana Clara</div>
+        <div class="child-meta">🔥 12 dias • 63 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:25%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:var(--green);">25%</div>
+        <div class="status-dot dot-green" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-avatar" style="background:#F3E5F5;">🦁</div>
+      <div class="child-info">
+        <div class="child-name">Lucas Melo</div>
+        <div class="child-meta">⏸ 3 dias sem ler • 28 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:11%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:var(--orange);">11%</div>
+        <div class="status-dot dot-orange" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-avatar" style="background:#E8F5E9;">🐢</div>
+      <div class="child-info">
+        <div class="child-name">Maria Eduarda</div>
+        <div class="child-meta">🔥 5 dias • 38 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:15%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:var(--sky);">15%</div>
+        <div class="status-dot dot-green" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-avatar" style="background:#FFF8E1;">⚡</div>
+      <div class="child-info">
+        <div class="child-name">Pedro Henrique</div>
+        <div class="child-meta">⏸ 7 dias sem ler • 12 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:5%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:#EF5350;">5%</div>
+        <div class="status-dot dot-red" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-avatar" style="background:#E0F7FA;">🌊</div>
+      <div class="child-info">
+        <div class="child-name">Isabela Santos</div>
+        <div class="child-meta">🔥 21 dias • 89 cap.</div>
+        <div class="mini-bar" style="margin-top:6px;"><div class="mini-fill" style="width:35%;"></div></div>
+      </div>
+      <div class="child-progress">
+        <div class="child-pct" style="color:var(--green);">35%</div>
+        <div class="status-dot dot-green" style="margin:4px auto 0;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const books = [
+  {name:"Gênesis", ch:50}, {name:"Êxodo", ch:40}, {name:"Levítico", ch:27},
+  {name:"Números", ch:36}, {name:"Deuteronômio", ch:34}, {name:"Josué", ch:24},
+  {name:"Salmos", ch:150}, {name:"Provérbios", ch:31}, {name:"Mateus", ch:28},
+  {name:"Marcos", ch:16}, {name:"Lucas", ch:24}, {name:"João", ch:21},
+  {name:"Atos", ch:28}, {name:"Romanos", ch:16}, {name:"João 1", ch:5},
+];
+
+let selectedBook = null;
+let currentChapter = 1;
+let readBooks = ["Gênesis"];
+
+function initBooks() {
+  const grid = document.getElementById('book-grid');
+  grid.innerHTML = '';
+  books.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'book-item' + (readBooks.includes(b.name) ? ' read' : '');
+    div.innerHTML = `<div class="book-item-name">${b.name}</div><div class="book-item-chapters">${b.ch} cap.</div>`;
+    div.onclick = () => selectBook(i, div, b);
+    grid.appendChild(div);
+  });
+}
+
+function selectBook(i, el, book) {
+  document.querySelectorAll('.book-item').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedBook = book;
+  currentChapter = 1;
+  document.getElementById('chapter-display').textContent = 1;
+  document.getElementById('max-chapters').textContent = book.ch;
+}
+
+function changeChapter(dir) {
+  const max = selectedBook ? selectedBook.ch : 50;
+  currentChapter = Math.max(1, Math.min(max, currentChapter + dir));
+  document.getElementById('chapter-display').textContent = currentChapter;
+}
+
+function registerReading() {
+  if (!selectedBook) { showToast('📚 Escolha um livro primeiro!'); return; }
+  showScreen('home');
+  setTimeout(() => showToast('✅ ' + selectedBook.name + ' cap.' + currentChapter + ' registrado!'), 300);
+  setTimeout(() => showCelebration('🏆 7 Dias Seguidos!', 'Você leu a Bíblia por 7 dias seguidos! Continue assim! 🔥'), 1800);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showAuth(tab) {
+  showScreen('auth');
+  switchTab(tab);
+}
+
+function switchTab(tab) {
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+}
+
+function selectRole(role) {
+  document.getElementById('role-child').classList.toggle('active', role === 'child');
+  document.getElementById('role-leader').classList.toggle('active', role === 'leader');
+}
+
+function loginAs(role) {
+  showScreen(role === 'leader' ? 'leader' : 'home');
+}
+
+function navTo(screen, el) {
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  showScreen(screen);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showCelebration(title, text) {
+  document.getElementById('celebration-text').innerHTML = `<strong>${title}</strong><br>${text}`;
+  document.getElementById('celebration').classList.add('show');
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+}
+
+initBooks();
+</script>
+</body>
+</html>
